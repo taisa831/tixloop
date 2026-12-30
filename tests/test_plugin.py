@@ -84,6 +84,14 @@ class PluginTest(unittest.TestCase):
         for key in re.findall(r"^([a-z_]+):", example, re.M):
             self.assertRegex(config, r"\| `" + key + r"[`.]", key)
 
+    def test_ci_runs_the_configured_checks(self):
+        config = (ROOT / ".tixloop.yml").read_text()
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        checks = re.findall(r"^  - (.+)$", config.split("checks:\n", 1)[1], re.M)
+        self.assertTrue(checks)
+        for check in checks:
+            self.assertIn(f"- run: {check}\n", workflow)
+
     def test_ticket_platforms(self):
         headings = re.compile(r"^## .+", re.M)
         github = headings.findall((ROOT / "references/tickets-github.md").read_text())

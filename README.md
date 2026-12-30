@@ -107,7 +107,7 @@ Pull requests stay on GitHub, and everything else works the same. Set `team` or 
 
 ```bash
 python3 -m unittest discover -s tests
-claude plugin validate .
+claude plugin validate . --strict
 ```
 
 ## License
