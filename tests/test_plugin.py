@@ -61,6 +61,13 @@ class PluginTest(unittest.TestCase):
         for label in LABELS:
             self.assertIn(f"`{label}`", text)
 
+    def test_label_script_has_every_label(self):
+        text = (ROOT / "skills/loop-setup/scripts/create-labels.sh").read_text()
+        rows = re.findall(r"^(?:[a-z_]+=')?([a-z:-]+)\|[0-9A-F]{6}\|(.+?)'?$", text, re.M)
+        self.assertEqual(sorted(name for name, _ in rows), sorted(LABELS | {"verified"}))
+        for name, description in rows:
+            self.assertLessEqual(len("tixloop: " + description), 100, name)
+
     def test_stages_read_the_common_rules(self):
         for path in STAGES:
             self.assertIn("(../../references/common.md)", path.read_text(), str(path))

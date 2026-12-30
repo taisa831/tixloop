@@ -38,7 +38,19 @@ Set up the loop for one person in one repository. To use it in more repositories
 
 ## Step 1: Labels
 
-Compare the lists in [labels.md](references/labels.md) with the labels that exist on the ticket platform and in the GitHub repository. Show the missing ones, get approval, and create them.
+Create all the labels in [labels.md](references/labels.md) that are missing. Never create only some of them: a stage fails when it has to set a label that does not exist.
+
+1. List the missing ones. This changes nothing. The path is relative to this skill's folder. If the tickets are on Linear, add `--pr-only`.
+
+   ```bash
+   scripts/create-labels.sh <owner>/<repo>
+   ```
+
+2. Show them to the user and get one approval for all of them.
+3. Run the same command again with `--create`. It leaves existing labels as they are.
+4. Run it once more without `--create`, and go on only if it says that all labels exist.
+
+For Linear, also compare the ticket labels with those in the team or workspace, and create the missing ones with the Linear connector, under the same approval.
 
 ## Step 2: Repository settings
 

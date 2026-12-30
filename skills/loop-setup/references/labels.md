@@ -4,7 +4,7 @@
 
 The names must match exactly.
 
-- **GitHub Issues:** create them in the repository, for example `gh label create "queue:fix" --color 1D76DB --description "tixloop: has something to fix"`. Suggested colors: `queue` 1D76DB, `in-progress` FBCA04, `needs` 8250DF, `blocked` D73A4A.
+- **GitHub Issues:** [create-labels.sh](../scripts/create-labels.sh) creates them in the repository, with a color and a description each. If you change a label here, change it there too.
 - **Linear:** create them in the team, or in the workspace if several teams use the loop. Create plain labels, not label groups.
 
 | Label | Set by | Meaning |
