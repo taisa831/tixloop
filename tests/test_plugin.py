@@ -1,0 +1,93 @@
+"""Text checks for the plugin. Run: python3 -m unittest discover -s tests"""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
+STAGES = [p for p in SKILLS if p.parent.name != "loop-setup"]
+FILES = [
+    p for p in ROOT.rglob("*")
+    if p.is_file() and ".git" not in p.relative_to(ROOT).parts
+    and p.suffix in {".md", ".json", ".yml", ".yaml", ""} and p.name != ".DS_Store"
+]
+LABELS = {
+    "queue:grill-me", "queue:grill-me-auto", "queue:codegen", "queue:ai-review",
+    "queue:fix", "queue:cloud-verify",
+    "in-progress:grill-me", "in-progress:grill-me-auto", "in-progress:codegen",
+    "in-progress:ai-review", "in-progress:fix", "in-progress:cloud-verify",
+    "needs:human-decision", "needs:human-review",
+    "blocked:failed-codegen", "blocked:needs-human", "blocked:cloud-failure",
+    "blocked:cloud-test-failure",
+}
+
+
+class PluginTest(unittest.TestCase):
+    def test_manifests(self):
+        plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        self.assertEqual(plugin["name"], "tixloop")
+        self.assertEqual([p["name"] for p in market["plugins"]], ["tixloop"])
+
+    def test_all_skills_present_with_frontmatter(self):
+        self.assertEqual(len(SKILLS), 7)
+        for path in SKILLS:
+            text = path.read_text()
+            self.assertRegex(text, r"\A---\nname: " + path.parent.name + r"\ndescription: .+\n")
+
+    def test_english_only(self):
+        for path in FILES:
+            found = re.findall(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]", path.read_text())
+            self.assertFalse(found, f"{path}: {found[:10]}")
+
+    def test_relative_links_resolve(self):
+        for path in FILES:
+            if path.suffix != ".md":
+                continue
+            for link in re.findall(r"\]\(([^)#\s]+)[^)]*\)", path.read_text()):
+                if "://" in link or link == "URL":
+                    continue
+                self.assertTrue((path.parent / link).exists(), f"{path}: {link}")
+
+    def test_labels_are_known(self):
+        pattern = r"\b(?:queue|in-progress|needs|blocked):[a-z][a-z-]*"
+        for path in FILES:
+            for label in re.findall(pattern, path.read_text()):
+                self.assertIn(label, LABELS, str(path))
+
+    def test_setup_lists_every_label(self):
+        text = (ROOT / "skills/loop-setup/references/labels.md").read_text()
+        for label in LABELS:
+            self.assertIn(f"`{label}`", text)
+
+    def test_stages_read_the_common_rules(self):
+        for path in STAGES:
+            self.assertIn("(../../references/common.md)", path.read_text(), str(path))
+
+    def test_new_branches_do_not_track_the_base(self):
+        for path in FILES:
+            for line in path.read_text().splitlines():
+                if " -b <branch>" in line and "origin/<base_branch>" in line:
+                    self.assertIn("--no-track", line, str(path))
+
+    def test_config_keys_match(self):
+        config = (ROOT / "references/config.md").read_text()
+        example = (ROOT / "examples/tixloop.yml").read_text()
+        for key in re.findall(r"^([a-z_]+):", example, re.M):
+            self.assertRegex(config, r"\| `" + key + r"[`.]", key)
+
+    def test_loops_are_bounded(self):
+        self.assertIn("`max_fix_rounds`", (ROOT / "skills/loop-review/SKILL.md").read_text())
+        verify = (ROOT / "skills/loop-cloud-verify/SKILL.md").read_text()
+        self.assertIn("**Three or more:** set `blocked:cloud-test-failure`", verify)
+
+    def test_skill_references_exist(self):
+        names = {p.parent.name for p in SKILLS}
+        for path in FILES:
+            for name in re.findall(r"tixloop:(loop-[a-z-]+)", path.read_text()):
+                self.assertIn(name, names, str(path))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "tixloop",
+  "description": "Marketplace for the tixloop plugin",
+  "owner": {
+    "name": "taisa831"
+  },
+  "plugins": [
+    {
+      "name": "tixloop",
+      "description": "A human-in-the-loop development loop driven by Linear labels: propose, implement, review, fix and verify tickets with Claude Code.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

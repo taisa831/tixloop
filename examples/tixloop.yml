@@ -1,0 +1,50 @@
+# Copy to .tixloop.yml at the root of your repository and merge it into the
+# default branch. Every key is optional. See references/config.md.
+
+base_branch: main
+branch_prefix: feature/
+language: English
+
+# Only take tickets from this Linear team (or use `project:`).
+linear:
+  team: Backend
+
+# Limits.
+max_fix_rounds: 5
+ci_wait_minutes: 15
+
+# Commands that must pass before a push. If omitted, they are worked out from
+# the repository (CLAUDE.md, CONTRIBUTING.md, CI workflows, package scripts).
+checks:
+  - npm run lint
+  - npm test
+
+# Wait for a review bot that runs on your pull requests.
+bot_review:
+  enabled: false
+  login: claude[bot]
+  request: "@claude review this pull request"
+  wait_minutes: 10
+
+# How to run the app for real. If omitted, only CI is checked, and the runtime
+# is reported as "Not verified".
+verify:
+  docker: true
+  env_files: [.env]
+  prepare_cloud: cp .env.example .env
+  start: docker compose up -d --wait
+  seed: docker compose exec -T app npm run db:seed
+  stop: docker compose down
+  areas:
+    - name: API
+      paths: ["src/api/**"]
+      how: Call the endpoint at http://localhost:3000 once with valid input and once with invalid input.
+    - name: Background jobs
+      paths: ["src/jobs/**"]
+      how: Enqueue the job, wait for it to finish, and check the rows it writes.
+    - name: Payments
+      paths: ["src/payments/**"]
+      how: Check validation errors only. Taking a payment needs STRIPE_TEST_KEY.
+      requires_env: [STRIPE_TEST_KEY]
+  never:
+    - Connect to the shared staging database.

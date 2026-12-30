@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "tixloop",
+  "description": "A human-in-the-loop development loop driven by Linear labels. Claude Code proposes, implements, reviews, fixes and verifies tickets; people make the decisions and approve the pull requests.",
+  "version": "0.1.0",
+  "author": {
+    "name": "taisa831",
+    "url": "https://github.com/taisa831"
+  },
+  "homepage": "https://github.com/taisa831/tixloop",
+  "repository": "https://github.com/taisa831/tixloop",
+  "license": "MIT",
+  "keywords": ["linear", "github", "loop", "scheduled-tasks", "codegen", "code-review", "pull-requests"]
+}
