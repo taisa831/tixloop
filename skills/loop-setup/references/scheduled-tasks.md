@@ -17,11 +17,11 @@ The default times let one full cycle run overnight. If the user picks others, ke
 | `loop-fix` | `tixloop(<repo>): Fix` | `tixloop-<repo>-<user>` | 02:30 | Yes, called by review and verify |
 | `loop-verify` | `tixloop(<repo>): Verify` | `tixloop-<repo>-verify-<user>` | 05:30 | Yes, called by review |
 
-Look for existing tasks by exact name, and check that `sources` has this repository. If a task with another name runs the same skill on this repository, ask before you create a second one. Tasks for other repositories do not count: leave them alone.
+Look for existing tasks by exact name, and check that its prompt says "Work on the repository" with this one. If a task with another name runs the same skill on this repository, ask before you create a second one. Tasks for other repositories do not count: leave them alone.
 
 ## Body for `RemoteTrigger create`
 
-Replace every `<...>`. The prompt only names the skill, so that plugin updates reach the task.
+Replace every `<...>`. The task does not use the installed plugin, because a plugin that is on in claude.ai does not reliably reach cloud sessions. Instead, it checks out `taisa831/tixloop` next to the project and reads the skill from there, so updates reach the task as soon as they are on that repository's default branch.
 
 ```json
 {
@@ -40,14 +40,15 @@ Replace every `<...>`. The prompt only names the skill, so that plugin updates r
             "parent_tool_use_id": null,
             "message": {
               "role": "user",
-              "content": "Run the skill tixloop:loop-codegen."
+              "content": "<prompt, see below>"
             }
           }
         }
       ],
       "session_context": {
         "sources": [
-          { "git_repository": { "url": "https://github.com/<owner>/<repo>" } }
+          { "git_repository": { "url": "https://github.com/<owner>/<repo>" } },
+          { "git_repository": { "url": "https://github.com/taisa831/tixloop" } }
         ],
         "allowed_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch"]
       }
@@ -56,6 +57,15 @@ Replace every `<...>`. The prompt only names the skill, so that plugin updates r
 }
 ```
 
+The prompt, with the skill's folder name for `<skill>`:
+
+```text
+Work on the repository <owner>/<repo>. Read skills/<skill>/SKILL.md in the checkout of taisa831/tixloop, as it is on the default branch, and follow it in cloud mode. Use the checkout of <owner>/<repo> as the current directory. Resolve links in the skill relative to the skill file, also as they are on the default branch. Do not use a skill with a similar name from any plugin. Do not change or push to taisa831/tixloop unless it is the repository you work on. If the skill file is missing, report that and stop.
+```
+
+- If the project is `taisa831/tixloop` itself, list it in `sources` only once.
+- If the user has a fork of tixloop, use its name instead of `taisa831/tixloop`, in `sources` and in the prompt.
+- The task can write to every repository in `sources`. That the tixloop checkout is read-only is an instruction, not a technical limit. Tell the user.
 - Leave out `mcp_connections`: the user's connected connectors are then included. If the tickets are on Linear, check in the run log that Linear is one of them.
 - Set `session_context.model` only if the user names a model.
 - Make a new UUID for each task: `python3 -c 'import uuid; print(uuid.uuid4())'`.
