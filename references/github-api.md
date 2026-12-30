@@ -39,11 +39,11 @@ gh api "repos/{owner}/{repo}/commits/<sha>/status" --jq '{state, total_count}'
 
 ## Waiting
 
-A command in the foreground is stopped after 10 minutes at most. To wait for CI or the review bot, look every 30 seconds in a command that ends after 5 minutes at most, and start it again until the result is there or the configured limit is reached. The limit counts for all of these commands together.
+A command in the foreground is stopped after 2 minutes by default, and after 10 minutes at most. To wait for CI or the review bot, look every 30 seconds in a command that ends after 5 minutes at most, and start it again until the result is there or the configured limit is reached. Set the timeout of the command to more than 5 minutes, or it is cut off early. The limit counts for all of these commands together.
 
 ## Review threads and hidden comments
 
 GitHub itself offers these only through GraphQL, which works in local mode only.
 
-- **Whether a review thread is resolved.** In cloud mode, use `gh api "repos/{owner}/{repo}/pulls/<number>/ccr/review_threads"`, which Claude Code's cloud sessions add to the REST API. If the call fails, treat a thread as open unless the last reply settles it.
+- **Whether a review thread is resolved.** In cloud mode, use `gh api "repos/{owner}/{repo}/pulls/<number>/ccr/review_threads"`, which Claude Code's cloud sessions add to the REST API. A thread is settled if it is resolved **or** its last reply settles it: the stages reply to threads but do not resolve them. If the call fails, go by the last reply alone.
 - **Hiding a comment.** In cloud mode, skip it.

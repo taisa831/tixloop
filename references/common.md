@@ -78,7 +78,7 @@ A ticket has at most one of the loop's labels at a time. Leave all its other lab
 
 Local mode: see [local-mode.md](local-mode.md). Do not send the request below.
 
-Cloud mode: where a skill says "hand off", set the next `queue:*` label, check that the ticket shows it, and go on to the next ticket. When all tickets of the run are done, or the run has to stop early, start each stage that got at least one ticket through its API trigger, **once per stage** and not once per ticket. Replace `<STAGE>` with `CODEGEN`, `REVIEW`, `FIX` or `VERIFY`.
+Cloud mode: where a skill says "hand off", set the next `queue:*` label, check that the ticket shows it, and go on to the next ticket. When all tickets of the run are done, or the run has to stop early, start each stage that a skill told you to hand off to through its API trigger, **once per stage** and not once per ticket. A ticket put back in its own queue triggers nothing: it waits for the next scheduled run. Replace `<STAGE>` with `CODEGEN`, `REVIEW`, `FIX` or `VERIFY`.
 
 ```bash
 curl -fsS -X POST "$TIXLOOP_<STAGE>_URL" \

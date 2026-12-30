@@ -140,6 +140,20 @@ class PluginTest(unittest.TestCase):
         self.assertIn("When all tickets of the run are done", handoff)
         self.assertIn("**once per stage** and not once per ticket", handoff)
         self.assertNotIn("including its labels and handoff", common)
+        # A ticket put back in its own queue must not restart the same stage at once.
+        self.assertIn("each stage that a skill told you to hand off to", handoff)
+        self.assertIn("put back in its own queue triggers nothing", handoff)
+
+    def test_reply_settles_a_thread_in_cloud_mode(self):
+        github = (ROOT / "references/github-api.md").read_text()
+        # No stage resolves threads, so `resolved` alone would bring back every handled finding.
+        self.assertIn("settled if it is resolved **or** its last reply settles it", github)
+
+    def test_waits_set_a_timeout(self):
+        github = (ROOT / "references/github-api.md").read_text()
+        waiting = github.split("## Waiting", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("stopped after 2 minutes by default", waiting)
+        self.assertIn("Set the timeout of the command to more than 5 minutes", waiting)
 
     def test_names_include_the_repository(self):
         old = r"tixloop-(?:verify-)?<user>|\.\./tixloop-<ISSUE-ID>|COMPOSE_PROJECT_NAME=tixloop-<issue-id>|[`\"]tixloop: [A-Z]"
