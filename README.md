@@ -125,6 +125,8 @@ python3 -m unittest discover -s tests
 claude plugin validate . --strict
 ```
 
+CI runs both commands on every pull request and on every push to `main`. The Claude Code version it uses is pinned in [ci.yml](.github/workflows/ci.yml), so that a new release cannot break an unrelated pull request. Nothing updates it automatically: raise it there by hand.
+
 ## License
 
 [MIT](LICENSE)
