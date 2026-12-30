@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "tixloop",
   "description": "A human-in-the-loop development loop driven by issue labels, on GitHub Issues or Linear. Claude Code proposes, implements, reviews, fixes and verifies tickets; people make the decisions and approve the pull requests.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "taisa831",
     "url": "https://github.com/taisa831"
