@@ -6,7 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
-STAGES = [p for p in SKILLS if p.parent.name != "loop-setup"]
+STAGES = [p for p in SKILLS if p.parent.name.startswith("loop-") and p.parent.name != "loop-setup"]
+CREATORS = {"create-github-issue": "tickets-github.md", "create-linear-issue": "tickets-linear.md"}
 FILES = [
     p for p in ROOT.rglob("*")
     if p.is_file() and ".git" not in p.relative_to(ROOT).parts
@@ -31,7 +32,8 @@ class PluginTest(unittest.TestCase):
         self.assertEqual([p["name"] for p in market["plugins"]], ["tixloop"])
 
     def test_all_skills_present_with_frontmatter(self):
-        self.assertEqual(len(SKILLS), 7)
+        self.assertEqual(len(SKILLS), 9)
+        self.assertEqual(len(STAGES), 6)
         for path in SKILLS:
             text = path.read_text()
             self.assertRegex(text, r"\A---\nname: " + path.parent.name + r"\ndescription: .+\n")
@@ -71,6 +73,21 @@ class PluginTest(unittest.TestCase):
     def test_stages_read_the_common_rules(self):
         for path in STAGES:
             self.assertIn("(../../references/common.md)", path.read_text(), str(path))
+
+    def test_creators_share_one_guide(self):
+        for name, platform in CREATORS.items():
+            text = (ROOT / "skills" / name / "SKILL.md").read_text()
+            self.assertIn("(../../references/writing-tickets.md)", text, name)
+            for other in CREATORS.values():
+                self.assertEqual(f"(../../references/{other})" in text, other == platform, name)
+
+    def test_ticket_guide(self):
+        text = (ROOT / "references/writing-tickets.md").read_text()
+        for heading in ("Summary", "Background", "Acceptance criteria"):
+            self.assertRegex(text, rf"(?m)^## {heading}$")
+        for label in ("`queue:grill-me`", "`queue:grill-me-auto`", "No label"):
+            self.assertIn(label, text)
+        self.assertIn("**Create nothing without approval.**", text)
 
     def test_new_branches_do_not_track_the_base(self):
         for path in FILES:
@@ -123,7 +140,7 @@ class PluginTest(unittest.TestCase):
     def test_skill_references_exist(self):
         names = {p.parent.name for p in SKILLS}
         for path in FILES:
-            for name in re.findall(r"tixloop:(loop-[a-z-]+)", path.read_text()):
+            for name in re.findall(r"tixloop:((?:loop|create)-[a-z-]+)", path.read_text()):
                 self.assertIn(name, names, str(path))
 
 

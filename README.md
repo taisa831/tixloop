@@ -42,7 +42,7 @@ flowchart LR
 ## Quick start (local)
 
 1. Create the labels. `/tixloop:loop-setup` does this for you: tell it you only want local mode.
-2. Open a small issue, assign it to yourself and add the label `queue:grill-me-auto`.
+2. Open a small issue, assign it to yourself and add the label `queue:grill-me-auto`. `/tixloop:create-github-issue` can [write it with you](#create-tickets).
 3. In a clone of your repository, run:
 
    ```text
@@ -52,6 +52,19 @@ flowchart LR
 It goes through every stage in one session, in separate worktrees, so your working tree is not touched. It processes **every** ticket assigned to you with that label, so label only the ones you mean.
 
 To decide on the plan yourself, use `queue:grill-me` with `/tixloop:loop-grill-me local`. Answer in the issue, change the label to `queue:codegen`, and run `/tixloop:loop-codegen local`.
+
+## Create tickets
+
+The loop is only as good as its tickets. Describe what you want, or run the skill at the end of a conversation:
+
+```text
+/tixloop:create-github-issue export the call list as CSV
+/tixloop:create-linear-issue export the call list as CSV
+```
+
+It looks for duplicates, asks for what is missing, and shows you a draft with a summary, the background and acceptance criteria that can be checked. You approve the draft and choose in the same step whether the loop starts with `queue:grill-me`, with `queue:grill-me-auto`, or not yet. Nothing is created before that.
+
+Use the one that matches `tickets.platform` in your `.tixloop.yml`. The loop does not see tickets on the other platform.
 
 ## Run it in the cloud
 
