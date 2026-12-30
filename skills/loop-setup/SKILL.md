@@ -1,13 +1,13 @@
 ---
 name: loop-setup
-description: Sets up the tixloop development loop for one person - ticket labels, cloud environments and Claude Code scheduled tasks. Run once, on your own machine.
+description: Sets up the tixloop development loop for one person in one repository - ticket labels, cloud environments and Claude Code scheduled tasks. Run once per repository, on your own machine.
 argument-hint: "[GitHub login or Linear user name]"
 disable-model-invocation: true
 ---
 
 # Set up tixloop
 
-Set up the loop for one person. Keep what exists and only create what is missing.
+Set up the loop for one person in one repository. To use it in more repositories, run this once in each. Keep what exists and only create what is missing.
 
 **If the user only wants local mode,** steps 0, 1 and 2 are enough.
 

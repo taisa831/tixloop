@@ -1,0 +1,9 @@
+base_branch: main
+language: English
+
+tickets:
+  platform: github
+
+checks:
+  - python3 -m unittest discover -s tests
+  - claude plugin validate .

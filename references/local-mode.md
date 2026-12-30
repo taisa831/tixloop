@@ -30,14 +30,14 @@ Write one line in your first report that says who it is and where it came from. 
 
 `loop-codegen`, `loop-fix` and `loop-verify` do all their work in a separate worktree, one per ticket. Never switch branches, reset or edit files in the user's own working tree.
 
-- **Path:** `../tixloop-<ISSUE-ID>`, next to the clone.
-- **codegen, new branch:** `git fetch origin`, then `git worktree add --no-track -b <branch> ../tixloop-<ISSUE-ID> origin/<base_branch>`. Without `--no-track`, a plain `git push` could go to the base branch.
+- **Path:** `../tixloop-<repo>-<ISSUE-ID>`, next to the clone. `<repo>` is the repository name without the owner. It keeps clones of different repositories in the same folder apart, because their issue numbers overlap.
+- **codegen, new branch:** `git fetch origin`, then `git worktree add --no-track -b <branch> ../tixloop-<repo>-<ISSUE-ID> origin/<base_branch>`. Without `--no-track`, a plain `git push` could go to the base branch.
 - **codegen, continuing an open pull request:** the same as fix.
-- **fix:** `git fetch origin`, then `git worktree add --detach ../tixloop-<ISSUE-ID> origin/<PR branch>`. Push with `git push origin HEAD:<PR branch>`. Stay detached: a local branch with the same name may hold commits that the user has not pushed.
+- **fix:** `git fetch origin`, then `git worktree add --detach ../tixloop-<repo>-<ISSUE-ID> origin/<PR branch>`. Push with `git push origin HEAD:<PR branch>`. Stay detached: a local branch with the same name may hold commits that the user has not pushed.
 - **verify:** uses Claude Code's own worktree tools, so that ignored files such as `.env` are copied. See that skill.
 
 **Leftover worktrees.** An earlier stage may have left one at the same path. Look for it with `git worktree list`, then run `git -C <path> status --porcelain`. If the output is empty, and every commit in it is on the remote (`git -C <path> log HEAD --not --remotes` prints nothing), remove it with `git worktree remove` and create it again. Otherwise stop work on this ticket and report the path.
 
 **If creating a worktree fails,** do not use `--force`. Report the reason, put the original `queue:*` label back, and go on to the next ticket.
 
-**Cleaning up.** On success, run `git worktree remove ../tixloop-<ISSUE-ID>`. If codegen created local branches for this ticket and they are fully pushed, delete them too (`git branch -D <branch>`), or a later run cannot use the names. If removing fails, report the path and the reason. If the ticket failed, keep the worktree for inspection and report its path. Say that the user has to remove the worktree and its branch before they queue the ticket again, and give the two commands.
+**Cleaning up.** On success, run `git worktree remove ../tixloop-<repo>-<ISSUE-ID>`. If codegen created local branches for this ticket and they are fully pushed, delete them too (`git branch -D <branch>`), or a later run cannot use the names. If removing fails, report the path and the reason. If the ticket failed, keep the worktree for inspection and report its path. Say that the user has to remove the worktree and its branch before they queue the ticket again, and give the two commands.

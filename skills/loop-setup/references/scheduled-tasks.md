@@ -4,18 +4,20 @@ Claude Code scheduled tasks were formerly called routines, and some tools and UR
 
 ## List
 
+Each repository has its own set. `<repo>` and `<user>` mean the same as in [environments.md](environments.md).
+
 The default times let one full cycle run overnight. If the user picks others, keep the order.
 
 | Skill | Task name | Environment | Time | API trigger |
 | --- | --- | --- | --- | --- |
-| `loop-grill-me` | `tixloop: Grill Me` | `tixloop-<user>` | 18:30 | No |
-| `loop-grill-me-auto` | `tixloop: Grill Me Auto` | `tixloop-<user>` | 19:30 | No |
-| `loop-codegen` | `tixloop: Code Gen` | `tixloop-<user>` | 21:30 | Yes, called by grill-me-auto |
-| `loop-review` | `tixloop: Review` | `tixloop-<user>` | 00:30 | Yes, called by codegen and fix |
-| `loop-fix` | `tixloop: Fix` | `tixloop-<user>` | 02:30 | Yes, called by review and verify |
-| `loop-verify` | `tixloop: Verify` | `tixloop-verify-<user>` | 05:30 | Yes, called by review |
+| `loop-grill-me` | `tixloop(<repo>): Grill Me` | `tixloop-<repo>-<user>` | 18:30 | No |
+| `loop-grill-me-auto` | `tixloop(<repo>): Grill Me Auto` | `tixloop-<repo>-<user>` | 19:30 | No |
+| `loop-codegen` | `tixloop(<repo>): Code Gen` | `tixloop-<repo>-<user>` | 21:30 | Yes, called by grill-me-auto |
+| `loop-review` | `tixloop(<repo>): Review` | `tixloop-<repo>-<user>` | 00:30 | Yes, called by codegen and fix |
+| `loop-fix` | `tixloop(<repo>): Fix` | `tixloop-<repo>-<user>` | 02:30 | Yes, called by review and verify |
+| `loop-verify` | `tixloop(<repo>): Verify` | `tixloop-<repo>-verify-<user>` | 05:30 | Yes, called by review |
 
-Look for existing tasks by exact name. If a task with another name runs the same skill, ask before you create a second one.
+Look for existing tasks by exact name, and check that `sources` has this repository. If a task with another name runs the same skill on this repository, ask before you create a second one. Tasks for other repositories do not count: leave them alone.
 
 ## Body for `RemoteTrigger create`
 
@@ -23,7 +25,7 @@ Replace every `<...>`. The prompt only names the skill, so that plugin updates r
 
 ```json
 {
-  "name": "tixloop: Code Gen",
+  "name": "tixloop(<repo>): Code Gen",
   "cron_expression": "CRON_TZ=<time zone, such as Europe/Berlin> 30 21 * * *",
   "enabled": true,
   "job_config": {

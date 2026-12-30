@@ -100,6 +100,11 @@ class PluginTest(unittest.TestCase):
         verify = (ROOT / "skills/loop-verify/SKILL.md").read_text()
         self.assertIn("**Three or more:** set `blocked:verify-failed`", verify)
 
+    def test_names_include_the_repository(self):
+        old = r"tixloop-(?:verify-)?<user>|\.\./tixloop-<ISSUE-ID>|COMPOSE_PROJECT_NAME=tixloop-<issue-id>|[`\"]tixloop: [A-Z]"
+        for path in FILES:
+            self.assertEqual(re.findall(old, path.read_text()), [], str(path))
+
     def test_skill_references_exist(self):
         names = {p.parent.name for p in SKILLS}
         for path in FILES:
