@@ -166,6 +166,11 @@ class PluginTest(unittest.TestCase):
         # No stage resolves threads, so `resolved` alone would bring back every handled finding.
         self.assertIn("settled if it is resolved **or** its last reply settles it", github)
 
+    def test_review_only_uses_skills_of_the_repository(self):
+        text = (ROOT / "skills/loop-review/SKILL.md").read_text()
+        self.assertNotIn("your setup", text)
+        self.assertIn("**Only use a code review skill that belongs to this repository,**", text)
+
     def test_waits_set_a_timeout(self):
         github = (ROOT / "references/github-api.md").read_text()
         waiting = github.split("## Waiting", 1)[1].split("\n## ", 1)[0]

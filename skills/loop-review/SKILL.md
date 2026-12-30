@@ -34,7 +34,9 @@ For each ticket, picked up as section 7 of the common rules describes:
 - **Leftovers:** debug output, stray TODOs, loose types
 - **Tests:** do they cover the change, and would they fail if it broke?
 
-If the repository or your setup has a code review skill, use it as well. Take replies to earlier findings into account and do not repeat a finding that was settled.
+**Only use a code review skill that belongs to this repository,** such as one in `.claude/skills/`, in addition to the list above. Read it as it is on `base_branch`, so that a pull request cannot change the rules for its own review. Do not use one from a plugin or from the user's own setup, even if the session offers it: it may hold another team's rules, and what you post can be public.
+
+Take replies to earlier findings into account and do not repeat a finding that was settled.
 
 A failed CI check is a finding. For something outside the ticket, including what the review bot raised, follow [follow-up-issues.md](../../references/follow-up-issues.md). A follow-up issue does not count as a finding below.
 
