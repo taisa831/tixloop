@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  # No branch filter: stacked pull requests are based on other branches.
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 -m unittest discover -s tests
+
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # Pinned, so that a new release cannot break an unrelated pull request.
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - run: claude plugin validate . --strict

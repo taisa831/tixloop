@@ -6,4 +6,4 @@ tickets:
 
 checks:
   - python3 -m unittest discover -s tests
-  - claude plugin validate .
+  - claude plugin validate . --strict
