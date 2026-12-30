@@ -4,6 +4,8 @@ Use `gh api` with the REST API, in both modes. Claude Code's cloud sessions reje
 
 `gh` fills in `{owner}` and `{repo}` from the git remote. If it cannot, take them from `git remote get-url origin`. Send text through a file (`-F body=@<file>`), so that the shell does not interpret it.
 
+**Lists in cloud mode:** `--paginate` can stop after the first page there without an error. Leave it out, add `per_page=100` and `page=1`, `page=2` and so on to the request, and go on until a page has fewer than 100 entries. Count the entries before any `--jq` filter. This applies to every command with `--paginate` in these files.
+
 | To do | Command |
 | --- | --- |
 | Default branch | `gh api "repos/{owner}/{repo}" --jq .default_branch` |
@@ -35,9 +37,13 @@ gh api "repos/{owner}/{repo}/commits/<sha>/status" --jq '{state, total_count}'
 - **No CI:** both are empty. Right after a push, wait a minute before you conclude that.
 - **Log of a failed GitHub Actions check:** `gh api "repos/{owner}/{repo}/actions/jobs/<check run ID>/logs"`. If it cannot be downloaded, use `gh api "repos/{owner}/{repo}/check-runs/<ID>/annotations"`.
 
-## Only in GraphQL
+## Waiting
 
-These work in local mode only. In cloud mode, do without them:
+A command in the foreground is stopped after 2 minutes by default, and after 10 minutes at most. To wait for CI or the review bot, look every 30 seconds in a command that ends after 5 minutes at most, and start it again until the result is there or the configured limit is reached. Set the timeout of the command to more than 5 minutes, or it is cut off early. The limit counts for all of these commands together.
 
-- **Whether a review thread is resolved.** Instead, treat a thread as open unless the last reply settles it.
-- **Hiding a comment.** Skip it.
+## Review threads and hidden comments
+
+GitHub itself offers these only through GraphQL, which works in local mode only.
+
+- **Whether a review thread is resolved.** In cloud mode, use `gh api "repos/{owner}/{repo}/pulls/<number>/ccr/review_threads"`, which Claude Code's cloud sessions add to the REST API. A thread is settled if it is resolved **or** its last reply settles it: the stages reply to threads but do not resolve them. If the call fails, go by the last reply alone.
+- **Hiding a comment.** In cloud mode, skip it.

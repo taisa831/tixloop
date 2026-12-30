@@ -60,7 +60,7 @@ At the end, list each ticket with its pull requests, verdict and new label.
 ## Waiting for the review bot
 
 - **What to look for:** a review or comment by `bot_review.login` on the latest commit. A review counts if its `commit_id` is the head commit, a comment if it is newer than that commit. Read the reviews, the inline comments and the comments on the pull request.
-- **How long:** if it is there already, do not wait. Otherwise look every 30 seconds, for `bot_review.wait_minutes` at most.
+- **How long:** if it is there already, do not wait. Otherwise wait, as "Waiting" in [github-api.md](../../references/github-api.md) describes, for `bot_review.wait_minutes` at most.
 - **How to judge:** a requested change, an unresolved inline comment or a list of problems is a finding. Praise or a summary is not. If in doubt, treat it as a finding.
 - **If it does not come:** say in a PR comment that the bot did not review in time, and carry on as if it found nothing.
 
