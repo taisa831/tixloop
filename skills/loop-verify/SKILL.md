@@ -40,7 +40,7 @@ For more than one, follow [stacked-prs.md](../../references/stacked-prs.md): CI 
 
 ### 2. Wait for CI
 
-Look at the CI results of the latest commit, as [github-api.md](../../references/github-api.md) describes. If checks are still running, look again every 30 seconds, for `ci_wait_minutes` at most. If they are still not done, put `queue:verify` back and go on to the next ticket. In cloud mode the next scheduled run looks again. In local mode, tell the user which command to run once CI is done.
+Look at the CI results of the latest commit, as [github-api.md](../../references/github-api.md) describes. If checks are still running, wait for them, as "Waiting" in [github-api.md](../../references/github-api.md) describes, for `ci_wait_minutes` at most. If they are still not done, put `queue:verify` back and go on to the next ticket. In cloud mode the next scheduled run looks again. In local mode, tell the user which command to run once CI is done.
 
 If the repository has no CI at all, say so in the comment. That is "Not verified", not a pass.
 

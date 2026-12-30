@@ -31,7 +31,7 @@ If there is more than one, follow [stacked-prs.md](../../references/stacked-prs.
 - The latest "AI Review Summary" and "Verification" comments
 - Unresolved inline comments, with the replies to them
 - The log of any failed CI check
-- If `bot_review.enabled` is true and the bot has not reviewed at all: wait for it, looking every 30 seconds, for `bot_review.wait_minutes` at most and once per stack. If it does not come, carry on and mention it in the report.
+- If `bot_review.enabled` is true and the bot has not reviewed at all: wait for it, as "Waiting" in [github-api.md](../../references/github-api.md) describes, for `bot_review.wait_minutes` at most and once per stack. If it does not come, carry on and mention it in the report.
 
 Compare the feedback with the agreed spec. If a finding contradicts the spec, or two people disagree, it is a decision for a person.
 

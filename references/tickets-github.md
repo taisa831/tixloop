@@ -11,6 +11,8 @@ Used when `tickets.platform` is `github` or not set. A ticket is an issue in the
 
 The assignee is a GitHub login. In local mode, the authenticated user is `gh api user --jq .login`.
 
+To check that the login exists and can be assigned here, run `gh api "repos/{owner}/{repo}/assignees/<login>"`. It prints nothing if so, and answers 404 if not. Do not use `users/<login>`: cloud sessions reject it.
+
 ## Finding tickets
 
 Pull requests are issues too in this API, so filter them out. A closed issue is a finished ticket.
@@ -22,6 +24,13 @@ gh api --paginate -X GET "repos/{owner}/{repo}/issues" \
 ```
 
 This API gives no priority, so the oldest issue comes first. If the repository uses priority labels whose order is obvious, such as `priority-1`, sort by them first.
+
+To see when a ticket got a label, for example to find stuck tickets, take the last line of:
+
+```bash
+gh api --paginate "repos/{owner}/{repo}/issues/<number>/events" \
+  --jq '.[] | select(.event == "labeled" and .label.name == "in-progress:codegen") | .created_at'
+```
 
 ## Changing labels
 
@@ -42,7 +51,7 @@ gh api --paginate "repos/{owner}/{repo}/issues/<number>/comments"
 gh api -X POST "repos/{owner}/{repo}/issues/<number>/comments" -F body=@<file>
 ```
 
-End each comment with the mark `<!-- tixloop:<stage> -->`. In a public repository, everything you write here is public.
+Put the mark `<!-- tixloop:<stage> -->` on a line of its own after your text, as section 6 of [common.md](common.md) describes. Only a footer may follow it. In a public repository, everything you write here is public.
 
 ## Trust
 

@@ -28,7 +28,7 @@ The names must match exactly.
 | `blocked:verify-environment` | verify | The environment is broken, not the code |
 | `blocked:verify-failed` | verify | Verification failed three times in a row |
 
-After dealing with a `blocked:*` ticket, a person replaces the label with the `queue:*` label of the stage that should run next. The same goes for a ticket that stays on `in-progress:*` because its run died.
+After dealing with a `blocked:*` ticket, a person replaces the label with the `queue:*` label of the stage that should run next. The same goes for a ticket that stays on `in-progress:*` because its run died. The next cloud run of that stage reports such a ticket after 6 hours, but does not change it.
 
 ## On pull requests
 
