@@ -57,6 +57,8 @@ To decide on the plan yourself, use `queue:grill-me` with `/tixloop:loop-grill-m
 
 `/tixloop:loop-setup` also creates the cloud environments and one scheduled task per stage. The stages then run overnight and start each other through API triggers. The tasks check out this repository next to yours and read the skills from it, so the plugin does not have to be on in claude.ai, but your GitHub connection there needs access to `taisa831/tixloop`.
 
+You add the API triggers by hand, because their tokens are secret. To do only that part, for example later, run `/tixloop:loop-setup triggers`.
+
 ## Use it in several repositories
 
 Install the plugin once, then run `/tixloop:loop-setup` in each repository. Every repository has its own labels, its own `.tixloop.yml` and, for cloud mode, its own two environments and set of scheduled tasks. Do not share environments between repositories: the API triggers in them start the stages of one repository only.

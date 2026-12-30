@@ -28,6 +28,7 @@ Replace every `<...>`. The task does not use the installed plugin, because a plu
   "name": "tixloop(<repo>): Code Gen",
   "cron_expression": "CRON_TZ=<time zone, such as Europe/Berlin> 30 21 * * *",
   "enabled": true,
+  "clear_mcp_connections": true,
   "job_config": {
     "ccr": {
       "environment_id": "<environment ID, starts with env_>",
@@ -66,6 +67,7 @@ Work on the repository <owner>/<repo>. Read skills/<skill>/SKILL.md in the check
 - If the project is `taisa831/tixloop` itself, list it in `sources` only once.
 - If the user has a fork of tixloop, use its name instead of `taisa831/tixloop`, in `sources` and in the prompt.
 - The task can write to every repository in `sources`. That the tixloop checkout is read-only is an instruction, not a technical limit. Tell the user.
-- Leave out `mcp_connections`: the user's connected connectors are then included. If the tickets are on Linear, check in the run log that Linear is one of them.
+- **Connectors, tickets on GitHub Issues:** keep `clear_mcp_connections`. Without it, the task gets all of the user's connectors, such as mail and chat, which the loop does not need. Connectors that an organization admin set up can still reach the runs.
+- **Connectors, tickets on Linear:** remove `clear_mcp_connections`. If the `schedule` skill lists the Linear connector, attach only that one with `mcp_connections`. If not, leave `mcp_connections` out, tell the user that the task gets all their connectors, and check in the run log that Linear is one of them.
 - Set `session_context.model` only if the user names a model.
 - Make a new UUID for each task: `python3 -c 'import uuid; print(uuid.uuid4())'`.
