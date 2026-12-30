@@ -1,14 +1,14 @@
 ---
-name: loop-cloud-verify
-description: The verification stage of the tixloop development loop. Use when asked to run tixloop's cloud-verify stage, from a scheduled task or locally. Handles Linear tickets labeled queue:cloud-verify by checking CI and running the app.
+name: loop-verify
+description: The verification stage of the tixloop development loop. Use when asked to run tixloop's verify stage, from a scheduled task or locally. Handles tickets (GitHub Issues or Linear) labeled queue:verify by checking CI and running the app.
 argument-hint: "[local] [round=<n>] [user=<name>]"
 ---
 
-# Cloud Verification
+# Verification
 
 Check CI, run the app with the change in it, and report what was really confirmed.
 
-Labels: `queue:cloud-verify` -> `in-progress:cloud-verify` -> `needs:human-review` if it passes, `queue:fix` if it fails. `blocked:cloud-failure` means the environment is broken, `blocked:cloud-test-failure` means three failures in a row.
+Labels: `queue:verify` -> `in-progress:verify` -> `needs:human-review` if it passes, `queue:fix` if it fails. `blocked:verify-environment` means the environment is broken, `blocked:verify-failed` means three failures in a row.
 
 Read [common.md](../../references/common.md) first, and the `verify` section of [config.md](../../references/config.md).
 
@@ -26,7 +26,7 @@ Only if `verify.docker` is true, and only once you know that there is a ticket t
   docker info >/dev/null
   ```
 
-  If it does not start, set `blocked:cloud-failure` on the first ticket with the reason, leave the others in the queue, and stop.
+  If it does not start, set `blocked:verify-environment` on the first ticket with the reason, leave the others in the queue, and stop.
 
 - **Local mode:** never start the daemon. If `docker info` fails, ask the user to start Docker and run the skill again, and stop. The tickets keep their labels.
 
@@ -40,7 +40,7 @@ For more than one, follow [stacked-prs.md](../../references/stacked-prs.md): CI 
 
 ### 2. Wait for CI
 
-Look at `gh pr checks <number>` for the latest commit. If checks are still running, look again every 30 seconds, for `ci_wait_minutes` at most. If they are still not done, put `queue:cloud-verify` back and go on to the next ticket. In cloud mode the next scheduled run looks again. In local mode, tell the user which command to run once CI is done.
+Look at the CI results of the latest commit, as [github-api.md](../../references/github-api.md) describes. If checks are still running, look again every 30 seconds, for `ci_wait_minutes` at most. If they are still not done, put `queue:verify` back and go on to the next ticket. In cloud mode the next scheduled run looks again. In local mode, tell the user which command to run once CI is done.
 
 If the repository has no CI at all, say so in the comment. That is "Not verified", not a pass.
 
@@ -63,23 +63,23 @@ Rules:
 - Respect `never`. Do not connect to production or shared environments, and do not use a paid service unless an area's `how` asks for it. What cannot be checked without that is "Not verified".
 - Never write "Passed" for something you did not check.
 
-**If the environment fails** and you could not exercise anything (an image cannot be pulled, a port is taken, `start` or `seed` breaks for a reason that has nothing to do with the change), it is not a code failure. Do not count it as one. Run `stop`, and write the reason on the pull request. In cloud mode set `blocked:cloud-failure`, in local mode put `queue:cloud-verify` back and tell the user what to fix and which command to run again. If `start` or `seed` breaks **because of** the change, that is a failure.
+**If the environment fails** and you could not exercise anything (an image cannot be pulled, a port is taken, `start` or `seed` breaks for a reason that has nothing to do with the change), it is not a code failure. Do not count it as one. Run `stop`, and write the reason on the pull request. In cloud mode set `blocked:verify-environment`, in local mode put `queue:verify` back and tell the user what to fix and which command to run again. If `start` or `seed` breaks **because of** the change, that is a failure.
 
 ### 4. Release and hand off
 
-**Not verified:** nothing failed, but nothing was confirmed either: there is no CI, and no area passed. Post the "passed" comment with the heading `## Cloud Verification: Not verified`, set `needs:human-review`, and do not add `cloud-verified`. No handoff.
+**Not verified:** nothing failed, but nothing was confirmed either: there is no CI, and no area passed. Post the "passed" comment with the heading `## Verification: Not verified`, set `needs:human-review`, and do not add `verified`. No handoff.
 
 **Passed:** nothing failed, and CI or at least one area passed. "Not verified" is not a failure, but must be visible.
 
 - Post the "passed" comment and set `needs:human-review`. No handoff.
-- Add the GitHub label `cloud-verified` to the pull request only if nothing is "Not verified". Otherwise remove it if it is there from an earlier run.
+- Add the GitHub label `verified` to the pull request only if nothing is "Not verified". Otherwise remove it if it is there from an earlier run.
 
 **Failed:** a check or an area failed.
 
-- Get the error message, the stack trace and the test name (`gh run view <run ID> --log-failed`, or the endpoint and its log).
-- Post the "failed" comment and remove `cloud-verified` if it is there.
-- Count the failures in a row: the comments with the heading "Cloud Verification: Failed", including this one and hidden ones, since the last "Cloud Verification: Passed" comment or the last comment by a person, as section 6 of the common rules defines it.
-- **Three or more:** set `blocked:cloud-test-failure`. No handoff. Say in the comment that a comment on the pull request followed by the label `queue:fix` lets the loop continue.
+- Get the error message, the stack trace and the test name (from the log of the check, or the endpoint and its log).
+- Post the "failed" comment and remove `verified` if it is there.
+- Count the failures in a row: the comments with the heading "Verification: Failed", including this one and hidden ones, since the last "Verification: Passed" comment or the last comment by a person, as section 6 of the common rules defines it.
+- **Three or more:** set `blocked:verify-failed`. No handoff. Say in the comment that a comment on the pull request followed by the label `queue:fix` lets the loop continue.
 - **Fewer:** set `queue:fix` and hand off to `FIX` (local: `tixloop:loop-fix`).
 
 At the end, list each ticket with its pull requests, result and new label.
@@ -88,10 +88,10 @@ At the end, list each ticket with its pull requests, result and new label.
 
 Follow [pr-writing.md](../../references/pr-writing.md), and hide your earlier verification comments, both passed and failed.
 
-If anything is "Not verified", the first heading is `## Cloud Verification: Passed (with gaps)`.
+If anything is "Not verified", the first heading is `## Verification: Passed (with gaps)`.
 
 ```markdown
-## Cloud Verification: Passed
+## Verification: Passed
 - **Commit:** `(sha)` / **CI:** (passed, or the checks that did not run)
 
 | Area | Result | What was checked |
@@ -106,7 +106,7 @@ If anything is "Not verified", the first heading is `## Cloud Verification: Pass
 ```
 
 ```markdown
-## Cloud Verification: Failed
+## Verification: Failed
 - **Commit:** `(sha)`
 - **Failure:** `(check or area)`: (short error message)
 - **Next:** (back to the fix stage, or: a person has to look, after three failures in a row)

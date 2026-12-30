@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "tixloop",
-      "description": "A human-in-the-loop development loop driven by Linear labels: propose, implement, review, fix and verify tickets with Claude Code.",
+      "description": "A human-in-the-loop development loop driven by issue labels, on GitHub Issues or Linear: propose, implement, review, fix and verify tickets with Claude Code.",
       "source": "./",
       "category": "development"
     }

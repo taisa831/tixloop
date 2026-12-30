@@ -1,6 +1,6 @@
 ---
 name: loop-review
-description: The AI review stage of the tixloop development loop. Use when asked to run tixloop's review stage, from a scheduled task or locally. Handles Linear tickets labeled queue:ai-review and reviews their GitHub pull requests.
+description: The AI review stage of the tixloop development loop. Use when asked to run tixloop's review stage, from a scheduled task or locally. Handles tickets (GitHub Issues or Linear) labeled queue:ai-review and reviews their GitHub pull requests.
 argument-hint: "[local] [round=<n>] [user=<name>]"
 ---
 
@@ -8,9 +8,9 @@ argument-hint: "[local] [round=<n>] [user=<name>]"
 
 Review each pull request against the agreed spec, so that the person who approves it can decide quickly.
 
-Labels: `queue:ai-review` -> `in-progress:ai-review` -> `queue:fix`, `queue:cloud-verify` or `needs:human-review`
+Labels: `queue:ai-review` -> `in-progress:ai-review` -> `queue:fix`, `queue:verify` or `needs:human-review`
 
-Read [common.md](../../references/common.md) first. This stage reads the diff through `gh` and does not change code, so it needs no worktree.
+Read [common.md](../../references/common.md) first. This stage reads the diff through the GitHub API and does not change code, so it needs no worktree.
 
 ## Steps
 
@@ -20,9 +20,9 @@ For each ticket, picked up as section 7 of the common rules describes:
 
 ### 2. Collect the input
 
-- **Spec:** the description and the decisions in the comments.
-- **Pull requests:** find them from the ticket's attachments, description and comments. For more than one, follow [stacked-prs.md](../../references/stacked-prs.md). If there is none, comment on the ticket, replace `in-progress:ai-review` with `needs:human-review`, and go on.
-- **Diff and CI:** `gh pr diff` and `gh pr checks`.
+- **Spec:** the decisions in the comments, the proposal, and the description as far as the "Trust" section of the ticket platform allows.
+- **Pull requests:** find them as the ticket platform describes. For more than one, follow [stacked-prs.md](../../references/stacked-prs.md). If there is none, comment on the ticket, replace `in-progress:ai-review` with `needs:human-review`, and go on.
+- **Diff and CI:** as [github-api.md](../../references/github-api.md) describes.
 - **Earlier discussion:** the summaries, the inline comments and the replies to them.
 
 ### 3. Review
@@ -51,15 +51,15 @@ Take the first case that applies:
 2. **Something should be changed, but the loop is not converging:** `needs:human-review`, no handoff. This is the case if there are `max_fix_rounds` or more "Review Feedback Applied" comments, hidden ones included, since the last comment by a person. Count them on the pull request that has the most. Write in the summary that the limit was reached, and that a comment on that pull request followed by the label `queue:fix` lets the loop continue.
 3. **Something should be changed:** `queue:fix`, and hand off to `FIX` (local: `tixloop:loop-fix`). A nit alone is not a reason to send it back.
 4. **You found nothing, and `bot_review.enabled` is true:** wait for the bot as described below. If it found something, treat it as case 2 or 3 and give "Findings from the review bot" as the reason.
-5. **Nothing to change:** `queue:cloud-verify`, and hand off to `CLOUD_VERIFY` (local: `tixloop:loop-cloud-verify`).
+5. **Nothing to change:** `queue:verify`, and hand off to `VERIFY` (local: `tixloop:loop-verify`).
 
-In local mode, call `tixloop:loop-fix` first and `tixloop:loop-cloud-verify` second if both have tickets.
+In local mode, call `tixloop:loop-fix` first and `tixloop:loop-verify` second if both have tickets.
 
 At the end, list each ticket with its pull requests, verdict and new label.
 
 ## Waiting for the review bot
 
-- **What to look for:** a review or comment by `bot_review.login` on the latest commit. A review counts if its `commit_id` is the head commit, a comment if it is newer than that commit. Read all three with `gh api --paginate`: `repos/<owner>/<repo>/pulls/<number>/reviews`, `repos/<owner>/<repo>/pulls/<number>/comments` and `repos/<owner>/<repo>/issues/<number>/comments`. Do not use `gh pr view` for this: it may show the login without `[bot]`.
+- **What to look for:** a review or comment by `bot_review.login` on the latest commit. A review counts if its `commit_id` is the head commit, a comment if it is newer than that commit. Read the reviews, the inline comments and the comments on the pull request.
 - **How long:** if it is there already, do not wait. Otherwise look every 30 seconds, for `bot_review.wait_minutes` at most.
 - **How to judge:** a requested change, an unresolved inline comment or a list of problems is a finding. Praise or a summary is not. If in doubt, treat it as a finding.
 - **If it does not come:** say in a PR comment that the bot did not review in time, and carry on as if it found nothing.

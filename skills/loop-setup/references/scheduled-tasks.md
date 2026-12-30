@@ -12,8 +12,8 @@ The default times let one full cycle run overnight. If the user picks others, ke
 | `loop-grill-me-auto` | `tixloop: Grill Me Auto` | `tixloop-<user>` | 19:30 | No |
 | `loop-codegen` | `tixloop: Code Gen` | `tixloop-<user>` | 21:30 | Yes, called by grill-me-auto |
 | `loop-review` | `tixloop: Review` | `tixloop-<user>` | 00:30 | Yes, called by codegen and fix |
-| `loop-fix` | `tixloop: Fix` | `tixloop-<user>` | 02:30 | Yes, called by review and cloud-verify |
-| `loop-cloud-verify` | `tixloop: Cloud Verify` | `tixloop-verify-<user>` | 05:30 | Yes, called by review |
+| `loop-fix` | `tixloop: Fix` | `tixloop-<user>` | 02:30 | Yes, called by review and verify |
+| `loop-verify` | `tixloop: Verify` | `tixloop-verify-<user>` | 05:30 | Yes, called by review |
 
 Look for existing tasks by exact name. If a task with another name runs the same skill, ask before you create a second one.
 
@@ -54,6 +54,6 @@ Replace every `<...>`. The prompt only names the skill, so that plugin updates r
 }
 ```
 
-- Leave out `mcp_connections`: the user's connected connectors are then included. Check in the run log that Linear is one of them.
+- Leave out `mcp_connections`: the user's connected connectors are then included. If the tickets are on Linear, check in the run log that Linear is one of them.
 - Set `session_context.model` only if the user names a model.
 - Make a new UUID for each task: `python3 -c 'import uuid; print(uuid.uuid4())'`.

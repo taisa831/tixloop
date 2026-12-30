@@ -20,11 +20,13 @@ The reader is a busy human reviewer. What they see without expanding anything mu
 
 ## Hiding old comments
 
+Local mode only, because it needs the GraphQL API. In cloud mode, skip it.
+
 After you post a new summary, fix report or verification result, hide the earlier comments that **the same stage** posted. Recognize them by their mark (`<!-- tixloop:<stage> -->`), and check that the author is the account you are posting as. Never hide comments by people or by the review bot.
 
 ```bash
-# List the node ID, author, state, first line and last line of each comment
-gh pr view <number> --json comments --jq '.comments[] | [.id, .author.login, .isMinimized, (.body | split("\n")[0]), (.body | split("\n")[-1])] | @tsv'
+# List the node ID, author, first line and last line of each comment
+gh api --paginate "repos/{owner}/{repo}/issues/<number>/comments" --jq '.[] | [.node_id, .user.login, (.body | split("\n")[0]), (.body | split("\n")[-1])] | @tsv'
 # Hide one
 gh api graphql -f id=<node ID> -f query='mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { minimizedComment { isMinimized } } }'
 ```

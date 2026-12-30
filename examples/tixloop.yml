@@ -5,9 +5,12 @@ base_branch: main
 branch_prefix: feature/
 language: English
 
-# Only take tickets from this Linear team (or use `project:`).
-linear:
-  team: Backend
+# Where the tickets are: "github" (the issues of this repository) or "linear".
+tickets:
+  platform: github
+  # Linear only: take tickets from this team or project only.
+  # team: Backend
+  # project: Website
 
 # Limits.
 max_fix_rounds: 5

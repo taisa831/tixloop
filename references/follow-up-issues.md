@@ -1,6 +1,6 @@
 # Follow-up issues
 
-Before you write "out of scope" or "in a separate issue" anywhere, create the issue. Then link it in the comment, for example: `Not in this PR. Tracked in [ABC-123](URL).`
+Before you write "out of scope" or "in a separate issue" anywhere, create the issue. Then link it in the comment, for example: `Not in this PR. Tracked in #456.`
 
 **Create one** for a problem that is outside this ticket and worth fixing, whether you, the review bot or a person found it.
 
@@ -8,10 +8,8 @@ Before you write "out of scope" or "in a separate issue" anywhere, create the is
 
 ## Steps
 
-1. **Look for a duplicate** among the issues related to this ticket and the team's open issues. If there is one, link it instead.
-2. **Create the issue:**
-   - Same team and project as the ticket, and related to it
-   - State `Triage` if the team has it, otherwise `Backlog`
+1. **Look for a duplicate.** If there is one, link it instead.
+2. **Create the issue** on the same platform as the ticket, as the "Follow-up issues" section of the ticket platform describes:
    - No assignee and no labels. A `queue:*` label would start work before a person has seen the issue
    - Description: a summary, the background with links to the ticket and the comment, and acceptance criteria that can be checked
    - No customer names, customer data or credentials. Quote only the log lines that matter

@@ -14,12 +14,12 @@ FILES = [
 ]
 LABELS = {
     "queue:grill-me", "queue:grill-me-auto", "queue:codegen", "queue:ai-review",
-    "queue:fix", "queue:cloud-verify",
+    "queue:fix", "queue:verify",
     "in-progress:grill-me", "in-progress:grill-me-auto", "in-progress:codegen",
-    "in-progress:ai-review", "in-progress:fix", "in-progress:cloud-verify",
+    "in-progress:ai-review", "in-progress:fix", "in-progress:verify",
     "needs:human-decision", "needs:human-review",
-    "blocked:failed-codegen", "blocked:needs-human", "blocked:cloud-failure",
-    "blocked:cloud-test-failure",
+    "blocked:failed-codegen", "blocked:needs-human", "blocked:verify-environment",
+    "blocked:verify-failed",
 }
 
 
@@ -77,10 +77,28 @@ class PluginTest(unittest.TestCase):
         for key in re.findall(r"^([a-z_]+):", example, re.M):
             self.assertRegex(config, r"\| `" + key + r"[`.]", key)
 
+    def test_ticket_platforms(self):
+        headings = re.compile(r"^## .+", re.M)
+        github = headings.findall((ROOT / "references/tickets-github.md").read_text())
+        linear = headings.findall((ROOT / "references/tickets-linear.md").read_text())
+        self.assertTrue(github)
+        self.assertEqual(github, linear)
+        self.assertIn("| `tickets.platform` | `github` |", (ROOT / "references/config.md").read_text())
+
+    def test_stages_are_platform_neutral(self):
+        for path in STAGES:
+            body = path.read_text().split("---\n", 2)[2]
+            self.assertNotIn("Linear", body, str(path))
+
+    def test_no_commands_that_fail_in_the_cloud(self):
+        for path in FILES:
+            found = re.findall(r"gh (?:pr|issue) [a-z]+ |gh repo view -", path.read_text())
+            self.assertEqual(found, [], str(path))
+
     def test_loops_are_bounded(self):
         self.assertIn("`max_fix_rounds`", (ROOT / "skills/loop-review/SKILL.md").read_text())
-        verify = (ROOT / "skills/loop-cloud-verify/SKILL.md").read_text()
-        self.assertIn("**Three or more:** set `blocked:cloud-test-failure`", verify)
+        verify = (ROOT / "skills/loop-verify/SKILL.md").read_text()
+        self.assertIn("**Three or more:** set `blocked:verify-failed`", verify)
 
     def test_skill_references_exist(self):
         names = {p.parent.name for p in SKILLS}

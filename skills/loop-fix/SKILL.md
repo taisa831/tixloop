@@ -1,6 +1,6 @@
 ---
 name: loop-fix
-description: The fix stage of the tixloop development loop. Use when asked to run tixloop's fix stage, from a scheduled task or locally. Handles Linear tickets labeled queue:fix by resolving review findings and failed verification on their pull requests.
+description: The fix stage of the tixloop development loop. Use when asked to run tixloop's fix stage, from a scheduled task or locally. Handles tickets (GitHub Issues or Linear) labeled queue:fix by resolving review findings and failed verification on their pull requests.
 argument-hint: "[local] [round=<n>] [user=<name>]"
 ---
 
@@ -28,7 +28,7 @@ If there is more than one, follow [stacked-prs.md](../../references/stacked-prs.
 ### 3. Collect the feedback
 
 - The agreed spec, and the reason the ticket was sent back
-- The latest "AI Review Summary" and "Cloud Verification" comments
+- The latest "AI Review Summary" and "Verification" comments
 - Unresolved inline comments, with the replies to them
 - The log of any failed CI check
 - If `bot_review.enabled` is true and the bot has not reviewed at all: wait for it, looking every 30 seconds, for `bot_review.wait_minutes` at most and once per stack. If it does not come, carry on and mention it in the report.
@@ -44,12 +44,12 @@ Compare the feedback with the agreed spec. If a finding contradicts the spec, or
 ### 5. Check
 
 - Run `checks`. If something fails, fix the cause, up to 3 times. Do not skip, delete or weaken a test to make it pass.
-- **If you cannot resolve it:** explain in the pull request and in Linear what blocks you, and set `blocked:needs-human`. In cloud mode, clean the working tree with `git reset --hard` and `git clean -fd`. In local mode, keep the worktree and report its path. Go on to the next ticket.
+- **If you cannot resolve it:** explain in the pull request and in the ticket what blocks you, and set `blocked:needs-human`. In cloud mode, clean the working tree with `git reset --hard` and `git clean -fd`. In local mode, keep the worktree and report its path. Go on to the next ticket.
 
 ### 6. Push and report
 
 - Commit with a message that says what was fixed, and push with `git push origin HEAD:refs/heads/<PR branch>`. Never force-push.
-- Remove the GitHub label `cloud-verified` from every pull request you pushed to: the new commits have not been verified.
+- Remove the GitHub label `verified` from every pull request you pushed to: the new commits have not been verified.
 - Reply to each inline comment you handled with a link to the commit and one sentence on what changed.
 - When you reply to a person, say that the reply comes from Claude.
 - Post the report in the format below on the pull request, as [pr-writing.md](../../references/pr-writing.md) describes. In a stack, post it on each pull request that had findings.

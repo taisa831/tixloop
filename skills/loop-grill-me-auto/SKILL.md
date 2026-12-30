@@ -1,6 +1,6 @@
 ---
 name: loop-grill-me-auto
-description: The proposal stage of the tixloop development loop, without waiting for a human decision. Use when asked to run tixloop's grill-me-auto stage, from a scheduled task or locally. Handles Linear tickets labeled queue:grill-me-auto.
+description: The proposal stage of the tixloop development loop, without waiting for a human decision. Use when asked to run tixloop's grill-me-auto stage, from a scheduled task or locally. Handles tickets (GitHub Issues or Linear) labeled queue:grill-me-auto.
 argument-hint: "[local] [round=<n>] [user=<name>]"
 ---
 
@@ -24,9 +24,10 @@ For each ticket, picked up as section 7 of the common rules describes:
    - If the code can answer a question, look it up and decide. Only list what the code cannot answer.
    - If a `grill-me` skill is available, use it for the method, but do not stop to interview anyone: write the questions into the comment.
    - Decide how many pull requests the work needs, using section 1 of [stacked-prs.md](../../references/stacked-prs.md), and write it under "PR Plan".
-4. **Post the comment** on the Linear ticket, in the format below.
+4. **Post the comment** on the ticket, in the format below.
 5. **Release:**
    - **A person has to do something before the work can start,** such as looking something up in production, providing credentials or getting an approval: replace `in-progress:grill-me-auto` with `needs:human-decision`. There is no handoff for this ticket.
+   - **The "Trust" section of the ticket platform asks for a decision,** because an outsider wrote the ticket: the same. Under "Next Step", ask a person to check the plan and then change the label to `queue:codegen`.
    - **Otherwise:** replace it with `queue:codegen` and hand off to `CODEGEN` (local: `tixloop:loop-codegen`).
 
 At the end, list the tickets you processed and the label each one has now.

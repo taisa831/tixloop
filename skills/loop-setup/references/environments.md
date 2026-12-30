@@ -1,11 +1,11 @@
 # Cloud environments
 
-Two per person. `<user>` is the Linear user name.
+Two per person. `<user>` is the assignee: a GitHub login, or a Linear user name.
 
 | Environment | Used by | Setup script | Network access |
 | --- | --- | --- | --- |
 | `tixloop-<user>` | grill-me, grill-me-auto, codegen, review, fix | Whatever `checks` needs | Default, plus what `checks` needs |
-| `tixloop-verify-<user>` | cloud-verify | Whatever `verify` needs | See below |
+| `tixloop-verify-<user>` | verify | Whatever `verify` needs | See below |
 
 Anyone who can use an environment can read its variables, so keep these two personal and do not share them.
 
@@ -13,11 +13,11 @@ Anyone who can use an environment can read its variables, so keep these two pers
 
 | Variable | Value | `tixloop-<user>` | `tixloop-verify-<user>` |
 | --- | --- | --- | --- |
-| `TIXLOOP_USER` | Linear user name | Yes | Yes |
+| `TIXLOOP_USER` | GitHub login, or Linear user name or display name | Yes | Yes |
 | `TIXLOOP_CODEGEN_URL`, `TIXLOOP_CODEGEN_TOKEN` | API trigger of `tixloop: Code Gen` | Yes | No |
 | `TIXLOOP_REVIEW_URL`, `TIXLOOP_REVIEW_TOKEN` | API trigger of `tixloop: Review` | Yes | No |
 | `TIXLOOP_FIX_URL`, `TIXLOOP_FIX_TOKEN` | API trigger of `tixloop: Fix` | Yes | Yes |
-| `TIXLOOP_CLOUD_VERIFY_URL`, `TIXLOOP_CLOUD_VERIFY_TOKEN` | API trigger of `tixloop: Cloud Verify` | Yes | No |
+| `TIXLOOP_VERIFY_URL`, `TIXLOOP_VERIFY_TOKEN` | API trigger of `tixloop: Verify` | Yes | No |
 
 The token is shown only once, when the API trigger is created. The user pastes it in.
 

@@ -7,14 +7,15 @@ An optional file at the root of the repository you develop in. It takes effect o
 | `base_branch` | The repository's default branch | The branch that new work starts from and pull requests target |
 | `branch_prefix` | `feature/` | Prefix for new branches |
 | `language` | `English` | Language for comments and pull request text |
-| `linear.team`, `linear.project` | None | Only take tickets from this team or project. Set one of them if the assignee has tickets for more than one repository |
+| `tickets.platform` | `github` | Where the tickets are: `github` for the issues of this repository, or `linear` |
+| `tickets.team`, `tickets.project` | None | Linear only: take tickets from this team or project only. Set one of them if the assignee has Linear tickets for more than one repository |
 | `checks` | Worked out from the repository | Commands that must pass before a push: lint, type check, tests |
 | `bot_review.enabled` | `false` | Whether to ask for and wait for a review bot |
 | `bot_review.login` | `claude[bot]` | GitHub login of the bot |
 | `bot_review.request` | `@claude review this pull request` | Text added to the end of the pull request body. Set it to an empty string if the bot starts by itself |
 | `bot_review.wait_minutes` | `10` | Longest time to wait for the bot |
 | `max_fix_rounds` | `5` | After this many fix rounds without a person stepping in, review stops and asks for one |
-| `ci_wait_minutes` | `15` | Longest time that cloud-verify waits for running CI checks |
+| `ci_wait_minutes` | `15` | Longest time that verify waits for running CI checks |
 | `verify` | None | How to run the app for real. Without it, only CI is checked |
 
 If `checks` is missing, look in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, the CI workflows and the package scripts, in that order. If you find no way to check the code, say so in the pull request instead of claiming that it was tested.

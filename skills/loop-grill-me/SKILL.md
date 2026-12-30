@@ -1,6 +1,6 @@
 ---
 name: loop-grill-me
-description: The proposal stage of the tixloop development loop, with a human decision. Use when asked to run tixloop's grill-me stage, usually from a scheduled task. Handles Linear tickets labeled queue:grill-me.
+description: The proposal stage of the tixloop development loop, with a human decision. Use when asked to run tixloop's grill-me stage, usually from a scheduled task. Handles tickets (GitHub Issues or Linear) labeled queue:grill-me.
 argument-hint: "[local] [user=<name>]"
 ---
 
@@ -24,7 +24,7 @@ For each ticket, picked up as section 7 of the common rules describes:
    - If the code can answer a question, look it up and decide. Only list what the code cannot answer.
    - If a `grill-me` skill is available, use it for the method, but do not stop to interview anyone: write the questions into the comment.
    - Decide how many pull requests the work needs, using section 1 of [stacked-prs.md](../../references/stacked-prs.md), and write it under "PR Plan".
-4. **Post the comment** on the Linear ticket, in the format below.
+4. **Post the comment** on the ticket, in the format below.
 5. **Release:** replace `in-progress:grill-me` with `needs:human-decision`.
 
 At the end, list the tickets you processed.

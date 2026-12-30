@@ -1,6 +1,6 @@
 ---
 name: loop-codegen
-description: The implementation stage of the tixloop development loop. Use when asked to run tixloop's codegen stage, from a scheduled task or locally. Handles Linear tickets labeled queue:codegen and opens GitHub pull requests.
+description: The implementation stage of the tixloop development loop. Use when asked to run tixloop's codegen stage, from a scheduled task or locally. Handles tickets (GitHub Issues or Linear) labeled queue:codegen and opens GitHub pull requests.
 argument-hint: "[local] [round=<n>] [user=<name>]"
 ---
 
@@ -20,8 +20,8 @@ For each ticket, picked up as section 7 of the common rules describes:
 
 ### 2. Read the agreed spec
 
-- Read the title, the description and all comments. A person's decision comes first, then the recommendations of the grill-me stage, then the description.
-- **If the work depends on something only a person can do** and the ticket does not show that it is done, do not implement. Write in Linear what is missing, replace `in-progress:codegen` with `needs:human-decision`, and go on to the next ticket. Do not use `blocked:failed-codegen` for this: that label means the code failed its checks.
+- Read the title, the description and all comments. A person's decision comes first, then the recommendations of the grill-me stage, then the description. The "Trust" section of the ticket platform says when the description does not count.
+- **If the work depends on something only a person can do** and the ticket does not show that it is done, do not implement. Write in the ticket what is missing, replace `in-progress:codegen` with `needs:human-decision`, and go on to the next ticket. Do not use `blocked:failed-codegen` for this: that label means the code failed its checks.
 - **Decide the number of pull requests** from the "PR Plan". If there is none, or if there are several, follow [stacked-prs.md](../../references/stacked-prs.md). For a stack, repeat steps 4 to 6 for each pull request, from the bottom up.
 - **If the ticket already has an open pull request** from an earlier run, continue on its branch instead of opening a second one.
 
@@ -43,13 +43,13 @@ For each ticket, picked up as section 7 of the common rules describes:
 
 ### 6. Open the pull request
 
-- Commit, push, and open a pull request against `base_branch`. If a skill for creating pull requests is available, use it. Otherwise use `gh pr create` with the repository's template.
-- Write the body as [pr-writing.md](../../references/pr-writing.md) describes. Include `Closes <ISSUE-ID>` with a link to the ticket. In a stack, only the top one closes the ticket.
+- Commit, push, and open a pull request against `base_branch`. Follow the repository's pull request template. In local mode, use a skill for creating pull requests if there is one.
+- Write the body as [pr-writing.md](../../references/pr-writing.md) describes. Include `Closes <TICKET-REF>`. In a stack, only the top one closes the ticket.
 - If `bot_review.enabled` is true, end the body with `bot_review.request`.
 
 ### 7. Release and hand off
 
-- Post the pull request URL on the ticket.
+- Post the pull request URL in a comment on the ticket. The later stages find the pull request through it.
 - Replace `in-progress:codegen` with `queue:ai-review` and hand off to `REVIEW` (local: `tixloop:loop-review`).
 - Local mode: remove the worktree.
 
